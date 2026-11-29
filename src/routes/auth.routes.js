@@ -14,6 +14,7 @@ const router = Router();
 
 router.post("/register", validate(registerSchema), authController.register);
 router.post("/login", validate(loginSchema), authController.login);
+router.post("/logout", authToken, authController.logout);
 router.get("/profile", authToken, authController.getProfile);
 router.patch(
   "/profile",

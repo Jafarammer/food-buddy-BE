@@ -75,7 +75,7 @@ const updateSecurity = async (req, res, next) => {
     return res.status(200).json({
       success: true,
       message: "update password successfully",
-      relogin: true,
+      reLogin: true,
     });
   } catch (error) {
     next(error);
@@ -87,11 +87,23 @@ const updatePhotoProfile = async (req, res, next) => {
     const userId = req.user.userId;
     const files = req.files;
 
-    await authService.updatePhotoProfile(userId, files);
+    const result = await authService.updatePhotoProfile(userId, files);
 
     return res.status(200).json({
       success: true,
       message: "Update photo profile successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const logout = async (req, res, next) => {
+  try {
+    return res.status(200).json({
+      success: true,
+      message: "Logout successfully",
     });
   } catch (error) {
     next(error);
@@ -105,6 +117,7 @@ const authController = {
   updatePersonalInformation,
   updateSecurity,
   updatePhotoProfile,
+  logout,
 };
 
 export default authController;

@@ -19,5 +19,5 @@ export const updateRecipeSchema = z.object({
     .optional(),
 
   ingredients: z.string().trim().min(1, "Ingredients are required").optional(),
-  deletedVideoIds: z.string().optional(),
+  existingVideo: z.string().optional(),
 });

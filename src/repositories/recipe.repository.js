@@ -47,15 +47,15 @@ const create = async (userId, payload) => {
   }
 };
 
-const findAll = async ({ page, limit }) => {
+const findAll = async ({ page, limit, search }) => {
   const offset = (page - 1) * limit;
 
   const [recipes, total] = await Promise.all([
     databaseLogger(
-      () => recipeModel.findAll({ limit, offset }),
+      () => recipeModel.findAll({ limit, offset, search }),
       "Get all recipe",
     ),
-    databaseLogger(() => recipeModel.countAll(), "Count all recipes"),
+    databaseLogger(() => recipeModel.countAll({ search }), "Count all recipes"),
   ]);
 
   return {
@@ -139,22 +139,31 @@ const updateRecipe = async (recipeId, userId, payload) => {
     const oldFiles = [];
 
     // validasi video ada yg di update atau yg didelete, jika tidak ada harusnya proses ini tidak di teruskan.
-    if (payload.videos.length > 0 || payload.deletedVideoIds.length > 0) {
+    if (payload.existingVideoIds.length !== null || payload.videos.length > 0) {
       // ambil semua video dari user tsb.
       const existingVideos = await databaseLogger(
         () => recipeVideoModel.findByRecipeId(client, recipeId),
         "Find video by recipe id",
       );
 
-      // reset atau set kembali data id yg akan didelete.
-      const deletedIds = [...new Set(payload.deletedVideoIds.map(String))];
+      // Jika FE tidak mengirim existingVideo, pertahankan semua video lama secara default
+      const retainedIds =
+        payload.existingVideoIds ?? existingVideos.map((video) => video.id);
+      const retainedIdsString = retainedIds.map(String);
 
-      // ambil id video yg akan di delete
-      const videosToDelete = existingVideos.filter((video) =>
-        deletedIds.includes(String(video.id)),
+      // cegah id duplikat
+      if (new Set(retainedIdsString).size !== retainedIdsString.length) {
+        const error = new Error("Duplicate existing video IDs");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      // validasi apakah semua id yang dikirim memang milik recipe ini
+      const retainedVideos = existingVideos.filter((video) =>
+        retainedIdsString.includes(String(video.id)),
       );
-      // tampilkan error ketika id dari video yg akan di delete tidak sama dengan video yg di db
-      if (videosToDelete.length !== deletedIds.length) {
+
+      if (retainedVideos.length !== retainedIds.length) {
         const error = new Error(
           "One or more videos do not belong to this recipe",
         );
@@ -162,18 +171,21 @@ const updateRecipe = async (recipeId, userId, payload) => {
         throw error;
       }
 
-      // Menghitung jumlah video yang tersisa setelah video lama dihapus
-      const remainingVideos = existingVideos.length - videosToDelete.length;
-      // Menghitung jumlah video yang tersisa setelah video lama dihapus
-      const totalVideos = remainingVideos + payload.videos.length;
+      // video lama yang tidak dikirim fe akan dihapus
+      const videosToDelete = existingVideos.filter(
+        (video) => !retainedIdsString.includes(String(video.id)),
+      );
 
-      // validasi total video
+      // validasi jumlah video setelah update
+      const totalVideos = retainedVideos.length + payload.videos.length;
+
       if (totalVideos < 1 || totalVideos > 3) {
         const error = new Error("A recipe must have between 1 and 3 videos");
         error.statusCode = 400;
         throw error;
       }
-      // simpan id yg di delete ke variable oldFiles
+
+      // save video lama yg akan di hapus dari cloudinary
       videosToDelete.forEach((video) => {
         if (video.video_public_id) {
           oldFiles.push({
@@ -183,7 +195,7 @@ const updateRecipe = async (recipeId, userId, payload) => {
         }
       });
 
-      // validasi jika mau update video, delete dlu video lamanya di db sebelum di update data baru agar tidak penuh dbnya
+      // delete video lama dari db
       if (videosToDelete.length > 0) {
         await databaseLogger(
           () =>
@@ -192,10 +204,11 @@ const updateRecipe = async (recipeId, userId, payload) => {
               recipeId,
               videosToDelete.map((video) => video.id),
             ),
-          "Delete the video for update recipe",
+          "Delete removed videos",
         );
       }
-      // lakukan create video baru
+
+      // save video baru ke db
       for (const video of payload.videos) {
         await databaseLogger(
           () =>
@@ -204,7 +217,7 @@ const updateRecipe = async (recipeId, userId, payload) => {
               videoUrl: video.url,
               videoId: video.publicId,
             }),
-          "Update video",
+          "Create new video",
         );
       }
     }

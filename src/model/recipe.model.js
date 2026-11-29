@@ -18,7 +18,7 @@ const create = async (client, userId, payload) => {
   return result.rows[0];
 };
 
-const findAll = async ({ limit, offset }) => {
+const findAll = async ({ limit, offset, search }) => {
   const query = `
     select
     r.id_recipe,
@@ -32,10 +32,12 @@ const findAll = async ({ limit, offset }) => {
 
     from recipe r left join users u on r.user_id = u.id
 
-    order by r.id_recipe desc limit $1 offset $2
+    where r.title_recipe ilike $1 or r.ingredients ilike $1
+
+    order by r.id_recipe desc limit $2 offset $3
   `;
 
-  const result = await pool.query(query, [limit, offset]);
+  const result = await pool.query(query, [`%${search}%`, limit, offset]);
 
   return result.rows;
 };
@@ -69,12 +71,12 @@ const findById = async (recipeId) => {
   return result.rows;
 };
 
-const countAll = async () => {
+const countAll = async ({ search }) => {
   const query = `
-    select count(*) as total from recipe
+    select count(*) as total from recipe r where r.title_recipe ilike $1 or r.ingredients ilike $1
   `;
 
-  const result = await pool.query(query);
+  const result = await pool.query(query, [`%${search}%`]);
 
   return Number(result.rows[0].total);
 };

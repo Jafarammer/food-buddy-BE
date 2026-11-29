@@ -11,7 +11,7 @@ const findById = async (userId) => {
 
 const findByEmail = async (email) => {
   const query = `
-    select id , name , email, phone_number, password from users where email = $1 limit 1
+    select id , name , email, phone_number, photo_profile,photo_profile_id,password from users where email = $1 limit 1
   `;
 
   const values = [email];
@@ -60,7 +60,7 @@ const updatePersonalInformation = async (userId, payload) => {
     update users
     set ${fields.join(", ")}
     where id = $${values.length}
-    returning id, name, email, phone_number
+    returning id, name, email, phone_number, photo_profile, photo_profile_id
   `;
 
   const result = await pool.query(query, values);
@@ -89,7 +89,7 @@ const updateSecurity = async (userId, payload) => {
 
 const updatePhotoProfile = async (userId, photoUrl, photoId) => {
   const query = `
-    update users set photo_profile = $1 , photo_profile_id = $2 where id = $3
+    update users set photo_profile = $1 , photo_profile_id = $2 where id = $3 returning name, email, phone_number, photo_profile, photo_profile_id
   `;
 
   const result = await pool.query(query, [photoUrl, photoId, userId]);

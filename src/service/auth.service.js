@@ -63,6 +63,8 @@ const login = async (data) => {
       name: user.name,
       email: user.email,
       phoneNumber: user.phone_number,
+      photoProfile: user.photo_profile,
+      photoProfileId: user.photo_profile_id,
     },
   };
 };
@@ -76,7 +78,13 @@ const getProfile = async (userId) => {
     throw error;
   }
 
-  return profile;
+  return {
+    name: profile.name,
+    email: profile.email,
+    phoneNumber: profile.phone_number,
+    photoProfile: profile.photo_profile,
+    photoProfileId: profile.photo_profile_id,
+  };
 };
 
 const updatePersonalInformation = async (userId, body) => {
@@ -160,7 +168,13 @@ const updatePhotoProfile = async (userId, files) => {
       }
     });
 
-    return result;
+    return {
+      name: result.name,
+      email: result.email,
+      phoneNumber: result.phone_number,
+      photoProfile: result.photo_profile,
+      photoProfileId: result.photo_profile_id,
+    };
   } catch (error) {
     await Promise.allSettled(
       uploadedFiles.map((file) =>

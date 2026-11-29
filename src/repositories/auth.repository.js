@@ -21,6 +21,7 @@ const findUserProfile = async (userId) => {
 
 const updatePersonalInformation = async (userId, payload) => {
   const existingUser = await findUserProfile(userId);
+  let reLogin = false;
 
   if (!existingUser) {
     const error = new Error("User not found");
@@ -36,6 +37,7 @@ const updatePersonalInformation = async (userId, payload) => {
 
   if (payload.email !== existingUser.email) {
     updatedPayload.email = payload.email;
+    reLogin = true;
   }
 
   if (payload.phoneNumber !== existingUser.phone_number) {
@@ -47,6 +49,9 @@ const updatePersonalInformation = async (userId, payload) => {
       name: existingUser.name,
       email: existingUser.email,
       phoneNumber: existingUser.phone_number,
+      photoProfile: existingUser.photo_profile,
+      photoProfileId: existingUser.photo_profile_id,
+      reLogin: reLogin,
     };
   }
 
@@ -60,7 +65,19 @@ const updatePersonalInformation = async (userId, payload) => {
     }
   }
 
-  return await userModel.updatePersonalInformation(userId, updatedPayload);
+  const result = await databaseLogger(
+    () => userModel.updatePersonalInformation(userId, updatedPayload),
+    "Update personal information",
+  );
+
+  return {
+    name: result.name,
+    email: result.email,
+    phoneNumber: result.phone_number,
+    photoProfile: result.photo_profile,
+    photoProfileId: result.photo_profile_id,
+    reLogin: reLogin,
+  };
 };
 
 const getPasswordByUserId = async (userId) => {
@@ -95,7 +112,7 @@ const updatePhotoProfile = async (userId, payload) => {
     });
   }
 
-  await databaseLogger(
+  const result = await databaseLogger(
     () =>
       userModel.updatePhotoProfile(
         userId,
@@ -105,9 +122,7 @@ const updatePhotoProfile = async (userId, payload) => {
     "Update photo profile",
   );
 
-  return {
-    oldFiles: oldFiles,
-  };
+  return { ...result, oldFiles: oldFiles };
 };
 
 export default {

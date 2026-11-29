@@ -18,9 +18,12 @@ const addNewRecipe = async (req, res, next) => {
 
 const getAllRecipe = async (req, res, next) => {
   try {
+    const { page = 1, limit = 10, search = "" } = req.query;
+
     const result = await recipeService.getAllData({
-      page: req.query.page,
-      limit: req.query.limit,
+      page: Number(page),
+      limit: Number(limit),
+      search: search.trim(),
     });
 
     return res.status(200).json({

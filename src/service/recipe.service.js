@@ -4,6 +4,7 @@ import deleteFromCloudinary from "../utils/deleteFromCloudinary.js";
 import { logging } from "../app/logging.js";
 import isValidUUID from "../utils/isValidUuid.js";
 import { NODE_ENV } from "../utils/env.js";
+import validasiFiles from "../helpers/validasiFiles.js";
 
 const createRecipe = async (body, files, userId) => {
   const uploadedFiles = [];
@@ -63,16 +64,13 @@ const createRecipe = async (body, files, userId) => {
   }
 };
 
-const getAllData = async ({ page = 1, limit = 10 }) => {
-  const currentPage = Number(page);
-  const perPage = Number(limit);
-
+const getAllData = async ({ page, limit, search }) => {
   if (
-    !Number.isInteger(currentPage) ||
-    !Number.isInteger(perPage) ||
-    currentPage < 1 ||
-    perPage < 1 ||
-    perPage > 100
+    !Number.isInteger(page) ||
+    !Number.isInteger(limit) ||
+    page < 1 ||
+    limit < 1 ||
+    limit > 100
   ) {
     const error = new Error("Invalid pagination parameters");
     error.statusCode = 400;
@@ -80,19 +78,20 @@ const getAllData = async ({ page = 1, limit = 10 }) => {
   }
 
   const { recipes, total } = await recipeRepository.findAll({
-    page: currentPage,
-    limit: perPage,
+    page: page,
+    limit: limit,
+    search: search,
   });
 
   return {
     recipes,
     pagination: {
-      currentPage,
-      perPage,
+      currentPage: page,
+      perPage: limit,
       totalData: total,
-      totalPage: Math.ceil(total / perPage),
-      nextPage: currentPage * perPage < total,
-      prevPage: currentPage > 1,
+      totalPage: Math.ceil(total / limit),
+      nextPage: page * limit < total,
+      prevPage: page > 1,
     },
   };
 };
@@ -156,29 +155,17 @@ const updateRecipe = async (body, files, recipeId, userId) => {
     let photoResult = null;
     // variable penampung untuk new video
     const videoResult = [];
-    // variable penampung id video yg di delete atau yang akan di update
-    let deletedVideoIds = JSON.parse(body.deletedVideoIds || "[]");
 
-    // validasi id video yg di delete harus int jika prod uuid
-    if (
-      !Array.isArray(deletedVideoIds) ||
-      !deletedVideoIds.every((id) =>
-        NODE_ENV === "development"
-          ? Number.isInteger(Number(id)) && Number(id) > 0
-          : isValidUUID(id),
-      )
-    ) {
-      const error = new Error("Invalid deleted id format");
-      error.statusCode = 400;
-      throw error;
-    }
+    const existingVideoIds = validasiFiles.parseExistingVideoIds(
+      body.existingVideo,
+    );
 
     // validasi input field
     if (
       !hashTextUpdate &&
       !photo &&
       !videos.length === 0 &&
-      deletedVideoIds.length === 0
+      existingVideoIds === null
     ) {
       const error = new Error("No data provided for update");
       error.statusCode = 400;
@@ -194,7 +181,7 @@ const updateRecipe = async (body, files, recipeId, userId) => {
       });
     }
 
-    // validasi update video
+    // validasi update video baru
     if (videos.length > 0) {
       for (const video of videos) {
         const result = await uploadToCloudinary(video, "recipe", "video");
@@ -214,7 +201,7 @@ const updateRecipe = async (body, files, recipeId, userId) => {
       ingredients: body.ingredients,
       photo: photoResult,
       videos: videoResult,
-      deletedVideoIds: deletedVideoIds,
+      existingVideoIds,
     };
 
     const result = await recipeRepository.updateRecipe(
