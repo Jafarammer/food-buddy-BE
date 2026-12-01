@@ -11,7 +11,9 @@ const createRecipe = async (body, files, userId) => {
 
   try {
     const hashTextResult =
-      body.titleRecipe !== undefined || body.ingredients !== undefined;
+      body.titleRecipe !== undefined ||
+      body.description !== undefined ||
+      body.ingredients !== undefined;
 
     const photo = files.photo?.[0];
     const videos = files?.videos || [];
@@ -47,6 +49,7 @@ const createRecipe = async (body, files, userId) => {
 
     const payload = {
       titleRecipe: body.titleRecipe,
+      description: body.description,
       ingredients: body.ingredients,
       photo: photoResult,
       videos: videoResult,
@@ -150,7 +153,9 @@ const updateRecipe = async (body, files, recipeId, userId) => {
     const photo = files?.photo?.[0];
     const videos = files?.videos || [];
     const hashTextUpdate =
-      body.titleRecipe !== undefined || body.ingredients !== undefined;
+      body.titleRecipe !== undefined ||
+      body.ingredients !== undefined ||
+      body.description !== undefined;
     // variable penampung untuk new photo
     let photoResult = null;
     // variable penampung untuk new video
@@ -198,6 +203,7 @@ const updateRecipe = async (body, files, recipeId, userId) => {
 
     const payload = {
       titleRecipe: body.titleRecipe,
+      description: body.description,
       ingredients: body.ingredients,
       photo: photoResult,
       videos: videoResult,

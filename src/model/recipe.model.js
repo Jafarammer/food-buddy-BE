@@ -2,11 +2,12 @@ import pool from "../app/db.js";
 
 const create = async (client, userId, payload) => {
   const query = `
-    insert into recipe (title_recipe, ingredients, photo, photo_public_id, user_id ) values ($1,$2,$3,$4,$5) returning *
+    insert into recipe (title_recipe, description, ingredients, photo, photo_public_id, user_id ) values ($1,$2,$3,$4,$5,$6) returning *
   `;
 
   const values = [
     payload.titleRecipe,
+    payload.description,
     payload.ingredients,
     payload.photoUrl,
     payload.photoId,
@@ -25,6 +26,7 @@ const findAll = async ({ limit, offset, search }) => {
     r.title_recipe,
     r.ingredients,
     r.photo,
+    r.description,
 
     u.id as user_id,
     u.name as user_name,
@@ -32,7 +34,7 @@ const findAll = async ({ limit, offset, search }) => {
 
     from recipe r left join users u on r.user_id = u.id
 
-    where r.title_recipe ilike $1 or r.ingredients ilike $1
+    where r.title_recipe ilike $1
 
     order by r.id_recipe desc limit $2 offset $3
   `;
@@ -49,6 +51,7 @@ const findById = async (recipeId) => {
     r.title_recipe,
     r.ingredients,
     r.photo,
+    r.description,
 
     u.id as user_id,
     u.name as user_name,
@@ -73,7 +76,7 @@ const findById = async (recipeId) => {
 
 const countAll = async ({ search }) => {
   const query = `
-    select count(*) as total from recipe r where r.title_recipe ilike $1 or r.ingredients ilike $1
+    select count(*) as total from recipe r where r.title_recipe ilike $1 
   `;
 
   const result = await pool.query(query, [`%${search}%`]);
@@ -86,6 +89,7 @@ const findMyRecipe = async (userId, { limit, offset }) => {
   select 
   id_recipe,
   title_recipe,
+  description,
   ingredients,
   photo,
   user_id
@@ -126,6 +130,11 @@ const update = async (client, recipeId, userId, payload) => {
   if (payload.titleRecipe !== undefined) {
     fields.push(`title_recipe = $${index++}`);
     values.push(payload.titleRecipe);
+  }
+
+  if (payload.description !== undefined) {
+    fields.push(`description = $${index++}`);
+    values.push(payload.description);
   }
 
   if (payload.ingredients !== undefined) {

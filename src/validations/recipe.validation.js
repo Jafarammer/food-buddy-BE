@@ -8,6 +8,7 @@ export const createRecipeSchema = z.object({
     .max(255, "Recipe title must not exceed 255 characters"),
 
   ingredients: z.string().trim().min(1, "Ingredients are required"),
+  description: z.string().trim().min(1, "Description are required"),
 });
 
 export const updateRecipeSchema = z.object({
@@ -19,5 +20,6 @@ export const updateRecipeSchema = z.object({
     .optional(),
 
   ingredients: z.string().trim().min(1, "Ingredients are required").optional(),
+  description: z.string().trim().min(1, "Description are required").optional(),
   existingVideo: z.string().optional(),
 });

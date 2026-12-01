@@ -13,6 +13,7 @@ const create = async (userId, payload) => {
       () =>
         recipeModel.create(client, userId, {
           titleRecipe: payload.titleRecipe,
+          description: payload.description,
           ingredients: payload.ingredients,
           photoUrl: payload.photo?.url,
           photoId: payload.photo?.publicId,
@@ -79,6 +80,7 @@ const findById = async (recipeId) => {
   const recipe = {
     id_recipe: firstRow.id_recipe,
     title_recipe: firstRow.title_recipe,
+    description: firstRow.description,
     ingredients: firstRow.ingredients,
     photo: firstRow.photo,
     user: {
@@ -236,6 +238,7 @@ const updateRecipe = async (recipeId, userId, payload) => {
         recipeModel.update(client, recipeId, userId, {
           titleRecipe: payload.titleRecipe,
           ingredients: payload.ingredients,
+          description: payload.description,
           photoUrl: payload.photo?.url,
           photoId: payload.photo?.publicId,
         }),
