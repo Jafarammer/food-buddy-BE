@@ -1,5 +1,5 @@
 import { NODE_ENV } from "../utils/env.js";
-import isValidUUID from "../utils/isValidUuid.js";
+import isValidUUID from "../utils/isValidUUID.js";
 
 const parseExistingVideoIds = (existingVideo) => {
   if (existingVideo === undefined) return null;

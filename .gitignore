@@ -1,5 +1,6 @@
 
 .env
+.env.staging
 node_modules/
 # Ignore all text files
 *.txt

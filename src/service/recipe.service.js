@@ -2,7 +2,6 @@ import recipeRepository from "../repositories/recipe.repository.js";
 import uploadToCloudinary from "../utils/uploadToCloudinary.js";
 import deleteFromCloudinary from "../utils/deleteFromCloudinary.js";
 import { logging } from "../app/logging.js";
-import isValidUUID from "../utils/isValidUuid.js";
 import { NODE_ENV } from "../utils/env.js";
 import validasiFiles from "../helpers/validasiFiles.js";
 
