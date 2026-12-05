@@ -6,8 +6,9 @@ import { connectDB } from "./app/db.js";
 async function start() {
   try {
     await connectDB();
-    web.listen(PORT, () => {
-      logging.info(`Server running on http://localhost:${PORT}`);
+
+    web.listen(PORT, "0.0.0.0", () => {
+      logging.info(`Server running on http://0.0.0.0:${PORT}`);
     });
   } catch (error) {
     logging.error(`Server startup failed: ${error.message}`);
