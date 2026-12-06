@@ -1,0 +1,67 @@
+@baseUrl = http://localhost:5050/api
+@token = xxx
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "name": "Jhone Doe",
+  "email": "jhon@example.com",
+  "phoneNumber": "08xxxxx",
+  "password": "xxx",
+  "confirmPassword": "xxxx"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "jhone@example.com",
+  "password": "xxxx"
+}
+
+### Fetch Profile
+GET {{baseUrl}}/auth/profile
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Update Profile
+PATCH {{baseUrl}}/auth/profile
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "name": "Jhone Doe",
+  "email": "jhon@example.com",
+  "phoneNumber": "08xxxxx",
+}
+
+### Change Password
+PATCH {{baseUrl}}/auth/profile/change-password
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+{
+  "currentPassword": "xxx",
+  "newPassword": "xxx",
+  "confirmPassword": "xxx"
+}
+
+### Update Photo Profile
+PATCH {{baseUrl}}/auth/profile/photo-profile
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+Authorization: Bearer {{token}}
+
+--WebAppBoundary
+Content-Disposition: form-data; name="photo"; filename="avatar.webp"
+Content-Type: image/jpeg
+
+< ./files/avatar.webp
+--WebAppBoundary--
