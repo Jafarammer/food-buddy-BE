@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:5050/api
+@token = xxx
+@id = 2
+@page = 1
+@limit = 10
+@search = B
+
+### Create Recipe
+POST {{baseUrl}}/recipe/create
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+{
+  "titleRecipe": "Pancake",
+  "description": "Pancake enak cuma 5 menit",
+  "ingredients": "bla bla bla",
+}
+
+--WebAppBoundary
+Content-Disposition: form-data; name="photo"; filename="Bika-Ambon.png"
+Content-Type: image/png
+
+< ./files/Bika-Ambon.png
+
+--WebAppBoundary
+Content-Disposition: form-data; name="videos"; filename="video.mp4"
+Content-Type: video/mp4
+
+< ./files/video.mp4
+
+--WebAppBoundary--
+
+### Fetch All Recipe
+GET {{baseUrl}}/recipe?page={{page}}&limit={{limit}}&search={{search}}
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Fetch My Recipe
+GET {{baseUrl}}/recipe/my-recipe?page={{page}}&limit={{limit}}
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Fetch Detail Recipe
+GET {{baseUrl}}/recipe/detail/{{id}}
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### Update Recipe
+PATCH {{baseUrl}}/update/{{id}}
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+{
+  "titleRecipe": "Pancake",
+  "description": "Pancake enak cuma 5 menit",
+  "ingredients": "bla bla bla",
+  "existingVideo": "[1]"
+}
+
+--WebAppBoundary
+Content-Disposition: form-data; name="photo"; filename="Bika-Ambon.png"
+Content-Type: image/png
+
+< ./files/Bika-Ambon.png
+
+--WebAppBoundary
+Content-Disposition: form-data; name="videos"; filename="video.mp4"
+Content-Type: video/mp4
+
+< ./files/video.mp4
+
+--WebAppBoundary--
+
+### Delete Recipe
+DELETE {{baseUrl}}/recipe/delete/{{id}}
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{token}}

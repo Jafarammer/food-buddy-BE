@@ -61,7 +61,7 @@ Authorization: Bearer {{token}}
 
 --WebAppBoundary
 Content-Disposition: form-data; name="photo"; filename="avatar.webp"
-Content-Type: image/jpeg
+Content-Type: image/webp
 
 < ./files/avatar.webp
 --WebAppBoundary--
